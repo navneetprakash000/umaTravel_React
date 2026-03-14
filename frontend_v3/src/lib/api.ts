@@ -1,0 +1,28 @@
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api',
+});
+
+// Interceptor for Auth
+api.interceptors.request.use((config) => {
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('uma_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
+  return config;
+});
+
+export const tourService = {
+  getAll: () => api.get('/tours'),
+  getById: (id: string) => api.get(`/tours/${id}`),
+};
+
+export const blogService = {
+  getAll: () => api.get('/blogs'),
+  getBySlug: (slug: string) => api.get(`/blogs/${slug}`),
+};
+
+export default api;
